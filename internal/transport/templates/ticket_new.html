@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Новая заявка</title>
+</head>
+<body>
+  <header><a href="/">К списку заявок</a></header>
+  <main>
+    <h1>Новая заявка</h1>
+    {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
+    {{if and (not .Categories) (not .CategoriesUnavailable)}}
+      <p>Пока нет категорий. Заявку можно будет отправить после их добавления.</p>
+    {{end}}
+    <form method="post" action="/tickets">
+      <p><label>Тема <input name="title" value="{{.Draft.Title}}" required></label></p>
+      <p><label>Описание <textarea name="body" rows="6" required>{{.Draft.Body}}</textarea></label></p>
+      <p>
+        <label for="category">Категория</label>
+        <select id="category" name="category_id" required>
+          <option value="">Выберите категорию</option>
+          {{range .Categories}}
+            <option value="{{.ID}}"{{if eq .ID $.Draft.CategoryID}} selected="selected"{{end}}>{{.Name}}</option>
+          {{end}}
+        </select>
+      </p>
+      {{if .Categories}}<button type="submit">Создать заявку</button>{{end}}
+    </form>
+  </main>
+</body>
+</html>

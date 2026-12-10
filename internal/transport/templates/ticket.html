@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Карточка заявки</title>
+</head>
+<body>
+  <header>
+    <a href="/">К списку заявок</a>
+    <form method="post" action="/logout">
+      <button type="submit">Выйти</button>
+    </form>
+  </header>
+  <main>
+    {{if .Error}}
+      <h1>Карточка заявки</h1>
+      <p role="alert">{{.Error}}</p>
+    {{else}}
+      {{with .Ticket}}
+        <h1>Заявка №{{.ID}}. {{.Title}}</h1>
+        <dl>
+          <dt>Автор</dt><dd>{{.Requester}}</dd>
+          <dt>Категория</dt><dd>{{.Category}}</dd>
+          <dt>Статус</dt>
+          <dd>{{if eq .Status "new"}}Новая{{else if eq .Status "in_progress"}}В работе{{else}}Закрыта{{end}}</dd>
+          <dt>Дата создания</dt><dd>{{.CreatedAt.Format "02.01.2006 15:04 MST"}}</dd>
+        </dl>
+        {{if and .CanChangeStatus (ne .Status "closed")}}
+          <form method="post" action="/tickets/{{.ID}}/status">
+            {{if eq .Status "new"}}
+              <button type="submit" name="status" value="in_progress">Взять в работу</button>
+            {{else if eq .Status "in_progress"}}
+              <button type="submit" name="status" value="closed">Закрыть заявку</button>
+            {{end}}
+          </form>
+        {{end}}
+        <h2>Время реакции</h2>
+        {{with .Reaction}}
+          <p>Норматив категории: {{.TargetMinutes}} мин.</p>
+          <p>{{.Description}}</p>
+          {{with .FirstResponseAt}}
+            <p>Первый ответ: {{.Format "02.01.2006 15:04 MST"}}</p>
+          {{end}}
+        {{end}}
+        <h2>Описание</h2>
+        <div style="white-space: pre-wrap">{{.Body}}</div>
+        <h2 id="comments">Комментарии</h2>
+        {{if .Comments}}
+          <ol>
+            {{range .Comments}}
+              <li>
+                <p><strong>{{.Author}}</strong> · {{.CreatedAt.Format "02.01.2006 15:04 MST"}}</p>
+                <div style="white-space: pre-wrap">{{.Body}}</div>
+              </li>
+            {{end}}
+          </ol>
+        {{else}}
+          <p>Комментариев пока нет.</p>
+        {{end}}
+        <form method="post" action="/tickets/{{.ID}}/comments">
+          <h2>Добавить комментарий</h2>
+          {{if $.CommentError}}<p role="alert">{{$.CommentError}}</p>{{end}}
+          <label for="comment-body">Комментарий (до 2 000 символов)</label>
+          <div><textarea id="comment-body" name="body" rows="4" required>{{$.CommentBody}}</textarea></div>
+          <button type="submit">Отправить</button>
+        </form>
+      {{end}}
+    {{end}}
+  </main>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заявки в службу поддержки</title>
+</head>
+<body>
+  <header>
+    <form method="post" action="/logout">
+      <button type="submit">Выйти</button>
+    </form>
+  </header>
+  <main>
+    <h1>Заявки в службу поддержки</h1>
+    <nav aria-label="Заявки">
+      <a href="/tickets/new">Новая заявка</a>
+      <a href="/summary">Сводка</a>
+    </nav>
+    {{if .Error}}
+      <p role="alert">{{.Error}}</p>
+      <a href="/">К списку заявок</a>
+    {{else}}
+      {{with .List}}
+        <form method="get" action="/">
+          <label for="status">Статус</label>
+          <select id="status" name="status">
+            <option value="">Все</option>
+            <option value="new"{{if eq .Status "new"}} selected="selected"{{end}}>Новая</option>
+            <option value="in_progress"{{if eq .Status "in_progress"}} selected="selected"{{end}}>В работе</option>
+            <option value="closed"{{if eq .Status "closed"}} selected="selected"{{end}}>Закрыта</option>
+          </select>
+          <button type="submit">Показать</button>
+        </form>
+        <p>Найдено заявок: {{.Total}}</p>
+        {{if .Items}}
+          <table>
+            <thead>
+              <tr><th scope="col">Номер</th><th scope="col">Тема</th><th scope="col">Категория</th><th scope="col">Статус</th><th scope="col">Дата создания</th></tr>
+            </thead>
+            <tbody>
+              {{range .Items}}
+                <tr>
+                  <td>{{.ID}}</td>
+                  <td><a href="/tickets/{{.ID}}">{{.Title}}</a></td>
+                  <td>{{.Category}}</td>
+                  <td>{{if eq .Status "new"}}Новая{{else if eq .Status "in_progress"}}В работе{{else}}Закрыта{{end}}</td>
+                  <td>{{.CreatedAt.Format "02.01.2006 15:04 MST"}}</td>
+                </tr>
+              {{end}}
+            </tbody>
+          </table>
+        {{else if eq .Total 0}}
+          <p>Заявок пока нет.</p>
+        {{else}}
+          <p>На этой странице заявок нет.</p>
+        {{end}}
+        {{if or .Previous .Next}}
+          <nav aria-label="Страницы заявок">
+            {{if .Previous}}<a href="/?status={{.Status}}&amp;page={{.Previous}}">Назад</a>{{end}}
+            <span>Страница {{.Page}}</span>
+            {{if .Next}}<a href="/?status={{.Status}}&amp;page={{.Next}}">Дальше</a>{{end}}
+          </nav>
+        {{end}}
+      {{end}}
+    {{end}}
+  </main>
+</body>
+</html>

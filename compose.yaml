@@ -1,0 +1,52 @@
+name: "${APP_PREFIX:?Set APP_PREFIX in .env}"
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: "${APP_PREFIX:?Set APP_PREFIX in .env}"
+      POSTGRES_USER: desk
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    environment:
+      PGHOST: db
+      PGUSER: desk
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      APP_PREFIX: "${APP_PREFIX:?Set APP_PREFIX in .env}"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in .env}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      DEMO_PASSWORD: "${DEMO_PASSWORD:-demo}"
+      SEED_AT: "${SEED_AT:-}"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  k6:
+    image: grafana/k6:1.6.0
+    profiles: [perf]
+    depends_on:
+      - app
+    environment:
+      PERF_LOGIN: "${PERF_LOGIN:-demo}"
+      PERF_PASSWORD: "${PERF_PASSWORD:-demo}"
+      CATEGORY_ID: "${CATEGORY_ID:-1}"
+      READ_TICKET_ID: "${READ_TICKET_ID:-0}"
+    volumes:
+      - ./perf/k6.js:/perf/k6.js:ro
+      - ./perf/results:/reports
+    command: ["run", "/perf/k6.js"]
+
+volumes:
+  pgdata:

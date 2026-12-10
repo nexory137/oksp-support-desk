@@ -1,0 +1,18 @@
+services:
+  app:
+    environment:
+      PPROF_ADDR: ":6060"
+      PGPOOL_MAX_CONNS: "${PGPOOL_MAX_CONNS:-}"
+    ports:
+      - "127.0.0.1:16060:6060"
+
+  dz2:
+    image: grafana/k6:1.6.0
+    profiles: [dz2]
+    environment:
+      PERF_LOGIN: "${PERF_LOGIN:-bench_agent}"
+      PERF_PASSWORD: "${PERF_PASSWORD:-demo}"
+    volumes:
+      - ./load/dz2.js:/load/dz2.js:ro
+      - ./load/results:/results
+    command: ["run", "/load/dz2.js"]

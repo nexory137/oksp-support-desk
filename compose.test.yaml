@@ -1,0 +1,34 @@
+name: oksp-dz1-tests
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: oksp_test
+      POSTGRES_USER: oksp_test_runner
+      POSTGRES_PASSWORD: local_test_only
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./db/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "oksp_test_runner", "-d", "oksp_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  tests:
+    image: golang:1.26.3-bookworm
+    working_dir: /src
+    environment:
+      RUN_OKSP_INTEGRATION: "1"
+      PGHOST: db
+      PGUSER: oksp_test_runner
+      PGPASSWORD: local_test_only
+      PGSSLMODE: disable
+    volumes:
+      - ./:/src:ro
+    command: ["go", "test", "-count=1", "-tags=integration", "-v", "./..."]
+    depends_on:
+      db:
+        condition: service_healthy

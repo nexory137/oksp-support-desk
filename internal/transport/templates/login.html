@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход в службу поддержки</title>
+</head>
+<body>
+  <main>
+    <h1>Вход в службу поддержки</h1>
+    {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
+    <form method="post" action="/login">
+      <p><label>Логин <input name="login" value="{{.Login}}" autocomplete="username" required></label></p>
+      <p><label>Пароль <input type="password" name="password" autocomplete="current-password" required></label></p>
+      <button type="submit">Войти</button>
+    </form>
+  </main>
+</body>
+</html>
